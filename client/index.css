@@ -13,7 +13,7 @@
     --primary: 147 55% 39.8%;
     --primary-foreground: 210 40% 98%;
     --secondary: 210 40% 96%;
-    --secondary-foreground: 222 47% 11.2%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
     --muted: 210 40% 96%;
     --muted-foreground: 215.4 16.3% 46.9%;
     --accent: 147 55% 39.8%;
@@ -42,8 +42,8 @@
     --accent-foreground: 210 40% 98%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
-    --border: 210 40% 96%;
-    --input: 210 40% 96%;
+    --border: 210 38% 70%;
+    --input: 210 38% 70%;
     --ring: 147 55% 39.8%;
   }
 }
@@ -51,13 +51,10 @@
 html,
 body,
 #root {
-  @apply min-h-screen font-sans antialiased;
-  background-color: theme('colors.background');
-  color: theme('colors.foreground');
-}
-
-* {
-  @apply border-border;
+  min-height: 100%;
+  font-family: theme('fontFamily.sans');
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
 }
 
 /* Smooth scrolling */
@@ -81,15 +78,15 @@ select {
 }
 
 ::-webkit-scrollbar-track {
-  background: theme('colors.muted');
+  background: hsl(var(--muted));
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: theme('colors.primary');
+  background: hsl(var(--primary));
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: theme('colors.accent');
+  background: hsl(var(--accent));
 }

@@ -4,10 +4,32 @@ export default {
   darkMode: ["class"],
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
+    container: {
+      center: true,
+      padding: "1rem",
+      screens: {
+        sm: "640px",
+        md: "768px",
+        lg: "1024px",
+        xl: "1280px",
+        "2xl": "1400px",
+      },
+    },
     extend: {
       colors: {
-        // Nature-inspired green palette
+        background: "hsl(var(--background))",
+        foreground: "hsl(var(--foreground))",
+        card: {
+          DEFAULT: "hsl(var(--card))",
+          foreground: "hsl(var(--card-foreground))",
+        },
+        popover: {
+          DEFAULT: "hsl(var(--popover))",
+          foreground: "hsl(var(--popover-foreground))",
+        },
         primary: {
+          DEFAULT: "hsl(var(--primary))",
+          foreground: "hsl(var(--primary-foreground))",
           50: "#f0fdf4",
           100: "#dcfce7",
           200: "#86efac",
@@ -19,54 +41,25 @@ export default {
           800: "#164e2a",
           900: "#14532d",
         },
-        herb: {
-          50: "#f5f5f5",
-          100: "#e5e5e5",
-          200: "#d4d4d4",
-          300: "#a3a3a3",
-          400: "#737373",
-          500: "#525252",
-          600: "#404040",
-          700: "#333333",
-          800: "#292929",
-          900: "#1f1f1f",
+        secondary: {
+          DEFAULT: "hsl(var(--secondary))",
+          foreground: "hsl(var(--secondary-foreground))",
         },
-        success: {
-          50: "#f0fdf4",
-          100: "#dcfce7",
-          200: "#86efac",
-          300: "#22c55e",
-          400: "#16a34a",
-          500: "#15803d",
-          600: "#166534",
-          700: "#14532d",
-          800: "#164e2a",
-          900: "#14532d",
+        muted: {
+          DEFAULT: "hsl(var(--muted))",
+          foreground: "hsl(var(--muted-foreground))",
         },
-        warning: {
-          50: "#fffbeb",
-          100: "#fef3c7",
-          200: "#fed68a",
-          300: "#fdb58b",
-          400: "#fbbf24",
-          500: "#f59e0b",
-          600: "#d97706",
-          700: "#b45f0b",
-          800: "#92400e",
-          900: "#78350f",
+        accent: {
+          DEFAULT: "hsl(var(--accent))",
+          foreground: "hsl(var(--accent-foreground))",
         },
-        danger: {
-          50: "#fef2f2",
-          100: "#fee2e2",
-          200: "#fecaca",
-          300: "#fca5a5",
-          400: "#f87171",
-          500: "#ef4444",
-          600: "#dc2626",
-          700: "#b91c1c",
-          800: "#991b1b",
-          900: "#7f1d1d",
+        destructive: {
+          DEFAULT: "hsl(var(--destructive))",
+          foreground: "hsl(var(--destructive-foreground))",
         },
+        border: "hsl(var(--border))",
+        input: "hsl(var(--input))",
+        ring: "hsl(var(--ring))",
       },
       fontFamily: {
         sans: ["Inter", "system-ui", "sans-serif"],
@@ -88,5 +81,5 @@ export default {
       },
     },
   },
-  plugins: [require("@tailwindcss/forms"), require("@tailwindcss/rtl")],
+  plugins: [],
 } satisfies Config;
