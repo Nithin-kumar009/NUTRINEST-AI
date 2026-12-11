@@ -19,10 +19,6 @@ class Settings(BaseSettings):
     # USDA FoodData Central
     USDA_API_KEY: str = ""
 
-    # Edamam (optional)
-    EDAMAM_APP_ID: str = ""
-    EDAMAM_APP_KEY: str = ""
-
     # AI Provider
     AI_PROVIDER: str = "openai"
     AI_API_KEY: str = ""

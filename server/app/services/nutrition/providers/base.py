@@ -9,7 +9,6 @@ from enum import Enum
 
 class FoodSource(str, Enum):
     USDA = "usda"
-    EDAMAM = "edamam"
     INDIAN_DATASET = "indian_dataset"
     USER_GENERATED = "user_generated"
 

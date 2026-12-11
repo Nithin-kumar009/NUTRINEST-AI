@@ -121,7 +121,7 @@ CREATE TABLE IF NOT EXISTS food_items (
     category VARCHAR(100),
     sub_category VARCHAR(100),
     is_common_food BOOLEAN DEFAULT TRUE,
-    source VARCHAR(50) NOT NULL CHECK (source IN ('usda', 'edamam', 'indian_dataset', 'user_generated')),
+    source VARCHAR(50) NOT NULL CHECK (source IN ('usda', 'indian_dataset', 'user_generated')),
     provider_id VARCHAR(200),
     data_retrieved_date TIMESTAMP WITH TIME ZONE,
     license_info VARCHAR(500),
@@ -136,7 +136,7 @@ CREATE TABLE IF NOT EXISTS food_nutrients (
     amount DECIMAL(12,4),
     unit VARCHAR(50),
     is_estimated BOOLEAN DEFAULT FALSE,
-    source VARCHAR(50) CHECK (source IN ('usda', 'edamam', 'indian_dataset', 'user_generated')),
+    source VARCHAR(50) CHECK (source IN ('usda', 'indian_dataset', 'user_generated')),
     provider_nutrient_id VARCHAR(200),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
@@ -163,7 +163,7 @@ CREATE TABLE IF NOT EXISTS recipes (
     total_time_minutes INTEGER,
     servings INTEGER,
     instructions TEXT,
-    source VARCHAR(50) CHECK (source IN ('usda', 'edamam', 'indian_dataset', 'user_generated')),
+    source VARCHAR(50) CHECK (source IN ('usda', 'indian_dataset', 'user_generated')),
     provider_id VARCHAR(200),
     total_calories DECIMAL(10,2),
     total_protein_g DECIMAL(10,2),

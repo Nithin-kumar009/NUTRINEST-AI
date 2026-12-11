@@ -69,7 +69,7 @@ export interface FoodItem {
   carbs_g?: number;
   fat_g?: number;
   fiber_g?: number;
-  source: "usda" | "edamam" | "indian_dataset" | "user_generated";
+  source: "usda" | "indian_dataset" | "user_generated";
 }
 
 export interface MealItem {
