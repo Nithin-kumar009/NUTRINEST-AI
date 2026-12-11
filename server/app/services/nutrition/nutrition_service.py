@@ -159,9 +159,9 @@ class NutritionService:
         Calculate nutrition values for a given serving size.
 
         Args:
-            food: Food item with nutrient data
+            food: Food item with nutrient data (assumed to be per 100g if from USDA/standard sources)
             serving_grams: Target serving size in grams
-            per_100g: Return values per 100g instead
+            per_100g: Return values per 100g instead of per serving
 
         Returns:
             Dictionary with calculated nutrition values
@@ -174,21 +174,59 @@ class NutritionService:
                 "fat_g_per_100g": food.fat_g,
             }
 
+        if serving_grams <= 0:
+            return {"message": "Invalid serving size"}
+
         if not food.calories and not food.nutrients:
             return {"message": "Nutrition data not available for this food"}
 
-        # Calculate per-serving if per-100g data exists
-        nutrition = {
-            "serving_size_grams": serving_grams,
-            "calories": food.calories,
-            "protein_g": food.protein_g,
-            "carbs_g": food.carbs_g,
-            "fat_g": food.fat_g,
-            "nutrients": food.nutrients,
-            "data_source": food.source.value,
-        }
+        # Scaling factor: per-100g values * (serving_grams / 100)
+        scale = serving_grams / 100.0
 
-        return nutrition
+        # Scale main nutrients
+        scaled_calories = round(food.calories * scale, 2) if food.calories is not None else None
+        scaled_protein = round(food.protein_g * scale, 2) if food.protein_g is not None else None
+        scaled_carbs = round(food.carbs_g * scale, 2) if food.carbs_g is not None else None
+        scaled_fat = round(food.fat_g * scale, 2) if food.fat_g is not None else None
+
+        # Scale detailed nutrients if available
+        scaled_nutrients = []
+        for nutrient in food.nutrients:
+            if nutrient.amount is not None:
+                scaled_amount = round(nutrient.amount * scale, 4)
+                scaled_nutrients.append({
+                    "name": nutrient.name,
+                    "amount": scaled_amount,
+                    "unit": nutrient.unit,
+                    "source": nutrient.source.value if nutrient.source else None,
+                    "provider_id": nutrient.provider_id,
+                    "is_estimated": nutrient.is_estimated,
+                })
+            else:
+                scaled_nutrients.append({
+                    "name": nutrient.name,
+                    "amount": None,
+                    "unit": nutrient.unit,
+                    "source": nutrient.source.value if nutrient.source else None,
+                    "provider_id": nutrient.provider_id,
+                    "is_estimated": nutrient.is_estimated,
+                })
+
+        return {
+            "serving_size_grams": serving_grams,
+            "calories": scaled_calories,
+            "protein_g": scaled_protein,
+            "carbs_g": scaled_carbs,
+            "fat_g": scaled_fat,
+            "nutrients": scaled_nutrients,
+            "data_source": food.source.value,
+            "per_100g_values": {
+                "calories_per_100g": food.calories,
+                "protein_g_per_100g": food.protein_g,
+                "carbs_g_per_100g": food.carbs_g,
+                "fat_g_per_100g": food.fat_g,
+            },
+        }
 
     def trace_data_source(self, food: FoodItem) -> dict:
         """

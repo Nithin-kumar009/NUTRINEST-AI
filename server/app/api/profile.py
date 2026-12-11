@@ -1,14 +1,15 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from app.api.auth import get_current_user
 from app.schemas.profile import ProfileCreate, ProfileUpdate, ProfileResponse
-from app.core.database import get_supabase_admin, get_supabase_anon
+from app.core.database import get_supabase_admin
 from typing import Annotated
 from datetime import datetime
 
 router = APIRouter()
 
 
-def get_user_id(current_user: dict) -> str:
+async def get_user_id(current_user: dict = Depends(get_current_user)) -> str:
+    """Extract user ID from authenticated user."""
     return current_user["id"]
 
 
@@ -21,6 +22,7 @@ async def create_profile(
     supabase = get_supabase_admin()
 
     existing = supabase.from_("profiles").select("*").eq("user_id", user_id).execute()
+
     if existing.get("data"):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -36,6 +38,12 @@ async def create_profile(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=response["error"]["message"],
+        )
+
+    if not response.get("data"):
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Profile creation failed",
         )
 
     return ProfileResponse.model_validate(response["data"][0])
@@ -74,6 +82,12 @@ async def update_profile(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=response["error"]["message"],
+        )
+
+    if not response.get("data"):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Profile not found",
         )
 
     return ProfileResponse.model_validate(response["data"][0])

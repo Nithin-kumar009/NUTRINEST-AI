@@ -10,11 +10,16 @@ settings = get_settings()
 nutrition_service = NutritionService()
 
 
+async def get_user_id(current_user: dict = Depends(get_current_user)) -> str:
+    """Extract user ID from authenticated user."""
+    return current_user["id"]
+
+
 @router.get("/search", response_model=List[FoodItem])
 async def search_foods(
     query: str = Query(..., min_length=1, max_length=100),
     max_results: int = Query(10, ge=1, le=50),
-    user_id: Optional[str] = Query(None),
+    user_id: str = Depends(get_user_id),
 ):
     """
     Search for food items by name or keyword.
@@ -32,7 +37,7 @@ async def search_foods(
 
 
 @router.get("/{food_id}", response_model=FoodItem)
-async def get_food_details(food_id: str):
+async def get_food_details(food_id: str, user_id: str = Depends(get_user_id)):
     """
     Get detailed nutritional information for a specific food.
 
@@ -50,7 +55,7 @@ async def get_food_details(food_id: str):
 
 
 @router.get("/provider-status")
-async def get_provider_status():
+async def get_provider_status(user_id: str = Depends(get_user_id)):
     """
     Get status of all nutrition data providers.
 
@@ -63,6 +68,7 @@ async def get_provider_status():
 async def get_nutrition_per_serving(
     food_id: str,
     serving_grams: float,
+    user_id: str = Depends(get_user_id),
 ):
     """
     Calculate nutrition values for a given serving size.
@@ -93,7 +99,7 @@ async def get_nutrition_per_serving(
 
 
 @router.get("/nutrition/{food_id}/trace")
-async def get_data_trace(food_id: str):
+async def get_data_trace(food_id: str, user_id: str = Depends(get_user_id)):
     """
     Get complete source metadata for data traceability requirements.
     """

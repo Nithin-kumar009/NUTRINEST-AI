@@ -12,23 +12,22 @@ settings = get_settings()
 assistant_service = NutritionAssistantService()
 
 
+async def get_user_id(current_user: dict = Depends(get_current_user)) -> str:
+    """Extract user ID from authenticated user."""
+    return current_user["id"]
+
+
 @router.post("/message")
 async def send_message(
     message: str,
     conversation_id: Optional[str] = Query(None),
-    user_id: str = Query(None),
+    user_id: str = Depends(get_user_id),
 ):
     """
     Send a message to the nutrition assistant.
 
     Returns AI-generated response with suggestions.
     """
-    if not user_id:
-        raise HTTPException(
-            status_code=401,
-            detail="Authentication required",
-        )
-
     supabase = get_supabase_admin()
 
     # Get user profile for context
@@ -95,18 +94,12 @@ async def send_message(
 
 @router.get("/conversations")
 async def list_conversations(
-    user_id: str = Query(None),
+    user_id: str = Depends(get_user_id),
     limit: int = Query(10, ge=1, le=100),
 ):
     """
     List user's chat conversations.
     """
-    if not user_id:
-        raise HTTPException(
-            status_code=401,
-            detail="Authentication required",
-        )
-
     supabase = get_supabase_admin()
 
     response = supabase.from_("chat_conversations").select("*").eq("user_id", user_id).order("updated_at", desc=True).limit(limit).execute()
@@ -123,17 +116,11 @@ async def list_conversations(
 @router.get("/conversations/{conversation_id}")
 async def get_conversation(
     conversation_id: str,
-    user_id: str = Query(None),
+    user_id: str = Depends(get_user_id),
 ):
     """
     Get all messages in a conversation.
     """
-    if not user_id:
-        raise HTTPException(
-            status_code=401,
-            detail="Authentication required",
-        )
-
     supabase = get_supabase_admin()
 
     # Verify user owns this conversation

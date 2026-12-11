@@ -156,13 +156,23 @@ class NutritionRecommendationService:
         # Step 2: Get applicable guidelines
         guidelines = self._get_applicable_guidelines(profile_data)
 
-        # Step 3: Check if escalation is needed
-        if any(rf.risk_level == RiskLevel.HIGH for rf in risk_factors):
+        # Step 3: Check if escalation is needed - block therapeutic plans for high-risk users
+        high_risk_factors = [rf for rf in risk_factors if rf.risk_level == RiskLevel.HIGH]
+        if high_risk_factors:
+            # Identify specific high-risk conditions
+            high_risk_conditions = [rf.factor for rf in high_risk_factors]
+
+            # Check if this is a request for a therapeutic/restricted diet
+            # The system should never generate therapeutic meal plans for high-risk users
             return MealPlanResponse(
                 meals=[],
                 safety_check=SafetyCheck.ESCALATE,
-                safety_notes="Your health profile requires professional review. "
-                           "Please consult with a healthcare provider for personalized nutrition advice.",
+                safety_notes=(
+                    f"Your health profile includes high-risk conditions: {', '.join(high_risk_conditions)}. "
+                    "NUTRINEST AI cannot generate therapeutic or restricted meal plans for these conditions. "
+                    "Please consult with a registered dietitian or your healthcare provider for personalized "
+                    "medical nutrition therapy. This system provides general nutrition education only."
+                ),
                 confidence_score=0.0,
             )
 

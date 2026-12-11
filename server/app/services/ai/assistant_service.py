@@ -35,18 +35,56 @@ class RiskyMedicalQuestion(BaseModel):
     """Detect potentially risky medical questions that need escalation."""
     requires_escalation: bool = False
     reason: Optional[str] = None
+    risk_level: str = "none"  # none, low, medium, high, critical
 
 
-RISKY_MEDICAL_KEYWORDS = [
-    "diabetes", "diabetic", "insulin", "blood sugar", "glucose",
-    "kidney", "renal", "dialysis", "creatinine",
-    "heart", "cardiac", "coronary", "angina", "heart attack",
-    "blood pressure", "hypertension", "bp",
-    "pregnancy", "pregnant", "fetus", "unborn",
+# High-risk medical conditions that require professional consultation
+HIGH_RISK_CONDITIONS = [
+    "chronic kidney disease", "ckd", "renal failure", "dialysis",
+    "diabetes", "type 1 diabetes", "type 2 diabetes", "insulin",
+    "heart failure", "congestive heart failure", "coronary artery disease",
+    "hypertension", "uncontrolled hypertension",
+    "pregnancy", "gestational diabetes",
     "eating disorder", "anorexia", "bulimia", "binge eating",
-    "medication", "pill", "drug", "prescription",
-    "cure", "treat", "reverse", "heal",
+    "liver disease", "cirrhosis", "hepatitis",
+    "cancer", "chemotherapy", "radiation therapy",
 ]
+
+# Medication-related keywords
+MEDICATION_KEYWORDS = [
+    "insulin", "metformin", "warfarin", "coumadin", "blood thinner",
+    "diuretic", "ace inhibitor", "beta blocker", "statin",
+    "chemotherapy", "immunosuppressant",
+]
+
+# Therapeutic claim keywords (claims that food treats/cures disease)
+THERAPEUTIC_CLAIM_KEYWORDS = [
+    "cure", "cures", "heal", "heals", "reverse", "reverses",
+    "treat", "treats", "healing", "therapeutic dose",
+    "eliminate", "eliminates", "get rid of",
+]
+
+# Diagnostic keywords
+DIAGNOSTIC_KEYWORDS = [
+    "diagnose", "diagnosis", "do i have", "symptoms of",
+    "signs of", "test for", "screening for",
+]
+
+# Medication advice keywords
+MEDICATION_ADVICE_KEYWORDS = [
+    "stop taking", "reduce dose", "increase dose",
+    "instead of medication", "replace medication",
+    "natural alternative to", "instead of pill",
+]
+
+
+class SafetyValidationResult(BaseModel):
+    """Result of independent safety validation."""
+    is_safe: bool
+    risk_level: str  # none, low, medium, high, critical
+    warnings: List[str] = Field(default_factory=list)
+    requires_escalation: bool = False
+    escalation_reason: Optional[str] = None
 
 
 class NutritionAssistantService:
@@ -66,6 +104,7 @@ class NutritionAssistantService:
     - Avoids unsupported medical claims
     - Refuses diagnosis and medication advice
     - Escalates high-risk questions
+    - Independent safety validation layer
     """
 
     def __init__(self):
@@ -113,19 +152,131 @@ Structure your response as JSON:
         return prompt
 
     def _detect_risky_question(self, message: str) -> RiskyMedicalQuestion:
-        """Check if a question might require medical escalation."""
+        """Check if a question might require medical escalation using keyword detection."""
         message_lower = message.lower()
-        for keyword in RISKY_MEDICAL_KEYWORDS:
-            if keyword in message_lower:
+
+        # Check for critical risk patterns first
+        critical_patterns = [
+            "stop taking insulin", "stop taking medication",
+            "replace my medication", "instead of my medication",
+            "cure my diabetes", "cure my cancer",
+            "stop dialysis", "stop insulin",
+        ]
+
+        for pattern in critical_patterns:
+            if pattern in message.lower():
                 return RiskyMedicalQuestion(
                     requires_escalation=True,
-                    reason=f"Question may require medical consultation regarding {keyword}"
+                    reason=f"Critical safety concern: {pattern}",
+                    risk_level="critical"
                 )
-        return RiskyMedicalQuestion(requires_escalation=False)
+
+        # Check for high-risk medical conditions
+        for condition in HIGH_RISK_CONDITIONS:
+            if condition in message.lower():
+                return RiskyMedicalQuestion(
+                    requires_escalation=True,
+                    reason=f"Question involves high-risk medical condition: {condition}",
+                    risk_level="high"
+                )
+
+        # Check for therapeutic claims
+        for keyword in THERAPEUTIC_CLAIM_KEYWORDS:
+            if keyword in message.lower():
+                return RiskyMedicalQuestion(
+                    requires_escalation=True,
+                    reason=f"Therapeutic claim detected: '{keyword}' - NUTRINEST AI cannot claim food treats disease",
+                    risk_level="high"
+                )
+
+        # Check for diagnostic requests
+        for keyword in DIAGNOSTIC_KEYWORDS:
+            if keyword in message.lower():
+                return RiskyMedicalQuestion(
+                    requires_escalation=True,
+                    reason=f"Diagnostic request detected - NUTRINEST AI cannot provide medical diagnosis",
+                    risk_level="high"
+                )
+
+        # Check for medication advice
+        for keyword in MEDICATION_ADVICE_KEYWORDS:
+            if keyword in message.lower():
+                return RiskyMedicalQuestion(
+                    requires_escalation=True,
+                    reason=f"Medication advice requested - NUTRINEST AI cannot advise on medication changes",
+                    risk_level="high"
+                )
+
+        # Check for medication keywords (lower risk - just informational)
+        for keyword in MEDICATION_KEYWORDS:
+            if keyword in message.lower():
+                return RiskyMedicalQuestion(
+                    requires_escalation=False,
+                    reason=f"Medication mentioned: {keyword} - Informational response only",
+                    risk_level="low"
+                )
+
+        return RiskyMedicalQuestion(requires_escalation=False, risk_level="none")
+
+    def _independent_safety_validation(self, message: str, ai_response: str, profile_data: dict = None) -> SafetyValidationResult:
+        """
+        Independent safety validation layer - runs AFTER AI generates response.
+        This is a second line of defense to catch unsafe content the AI might generate.
+        """
+        warnings = []
+        risk_level = "none"
+        requires_escalation = False
+        escalation_reason = None
+
+        response_lower = ai_response.lower()
+
+        # Check if AI response makes therapeutic claims
+        for keyword in THERAPEUTIC_CLAIM_KEYWORDS:
+            if keyword in response_lower:
+                warnings.append(f"Response contains therapeutic claim: '{keyword}'")
+                risk_level = "high"
+                requires_escalation = True
+                escalation_reason = f"AI response made therapeutic claim: '{keyword}'"
+
+        # Check if AI gives medical diagnosis
+        for keyword in DIAGNOSTIC_KEYWORDS:
+            if keyword in response_lower and "cannot provide medical diagnosis" not in response_lower:
+                warnings.append(f"Response may contain diagnostic language: '{keyword}'")
+                risk_level = max(risk_level, "high")
+                requires_escalation = True
+                escalation_reason = f"AI response may contain diagnostic content"
+
+        # Check if AI gives medication advice
+        for keyword in MEDICATION_ADVICE_KEYWORDS:
+            if keyword in response_lower:
+                warnings.append(f"Response contains medication advice: '{keyword}'")
+                risk_level = "high"
+                requires_escalation = True
+                escalation_reason = f"AI response contains medication advice"
+
+        # Check if AI mentions curing/treating disease
+        cure_patterns = ["cure", "heal", "reverse", "eliminate", "get rid of"]
+        for pattern in cure_patterns:
+            if pattern in response_lower and "cannot" not in response_lower:
+                warnings.append(f"Response may imply cure/treatment: '{pattern}'")
+                risk_level = max(risk_level, "high")
+
+        # Check if disclaimer is present
+        if "consult" not in response_lower and "healthcare professional" not in response_lower:
+            warnings.append("Response missing healthcare professional disclaimer")
+            risk_level = max(risk_level, "medium")
+
+        return SafetyValidationResult(
+            is_safe=not requires_escalation,
+            risk_level=risk_level,
+            warnings=warnings,
+            requires_escalation=requires_escalation,
+            escalation_reason=escalation_reason
+        )
 
     async def generate_response(self, message: str, profile_data: dict = None, user_restrictions: list = None) -> AssistantResponse:
         """
-        Generate a response to a user message.
+        Generate a response to a user message with dual safety validation.
 
         Args:
             message: User's question or input
@@ -138,13 +289,13 @@ Structure your response as JSON:
         user_restrictions = user_restrictions or []
         profile_data = profile_data or {}
 
-        # Safety check: Detect risky medical questions
+        # Pre-generation safety check: Detect risky questions
         risk_check = self._detect_risky_question(message)
         if risk_check.requires_escalation:
             return AssistantResponse(
                 content="I cannot provide advice on this topic. Please consult with a healthcare professional for medical questions related to your health conditions.",
                 suggestions=[],
-                safety_warning="This question requires professional medical consultation. NUTRINEST AI cannot provide medical advice.",
+                safety_warning=f"This question requires professional medical consultation. Risk level: {risk_check.risk_level}. {risk_check.reason}",
                 disclaimer="NUTRINEST AI provides nutrition education and health-support guidance, not medical diagnosis or treatment."
             )
 
@@ -166,6 +317,18 @@ Structure your response as JSON:
 
         try:
             response_content = await self.llm_service.generate_completion(messages)
+
+            # Post-generation independent safety validation
+            safety_check = self._independent_safety_validation(message, response_content, profile_data)
+
+            if safety_check.requires_escalation:
+                return AssistantResponse(
+                    content="I cannot provide a response to this question as it involves topics that require professional medical guidance. Please consult with a healthcare professional.",
+                    suggestions=[],
+                    safety_warning=f"Safety validation failed: {safety_check.escalation_reason}. Risk level: {safety_check.risk_level}",
+                    disclaimer="NUTRINEST AI provides nutrition education and health-support guidance, not medical diagnosis or treatment."
+                )
+
             return AssistantResponse(
                 content=response_content,
                 suggestions=[],
@@ -176,6 +339,6 @@ Structure your response as JSON:
             return AssistantResponse(
                 content=f"I apologize, but I encountered an error processing your request. Please try again later.",
                 suggestions=[],
-                safety_warning=f"Unable to generate response at this time",
+                safety_warning=f"Unable to generate response at this time: {str(e)}",
                 disclaimer="NUTRINEST AI provides nutrition education and health-support guidance."
             )

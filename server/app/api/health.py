@@ -16,7 +16,8 @@ from typing import Annotated
 router = APIRouter()
 
 
-def get_user_id(current_user: dict) -> str:
+async def get_user_id(current_user: dict = Depends(get_current_user)) -> str:
+    """Extract user ID from authenticated user."""
     return current_user["id"]
 
 

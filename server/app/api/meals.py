@@ -19,19 +19,18 @@ settings = get_settings()
 recommendation_service = NutritionRecommendationService()
 
 
+async def get_user_id(current_user: dict = Depends(get_current_user)) -> str:
+    """Extract user ID from authenticated user."""
+    return current_user["id"]
+
+
 @router.get("/today", response_model=MealPlanResponse)
 async def get_todays_meal_plan(
-    user_id: str = Query(None),
+    user_id: str = Depends(get_user_id),
 ):
     """
     Get today's meal plan for the current user.
     """
-    if not user_id:
-        raise HTTPException(
-            status_code=401,
-            detail="Authentication required",
-        )
-
     supabase = get_supabase_admin()
 
     today = date.today()
@@ -79,7 +78,7 @@ async def get_todays_meal_plan(
 
 @router.post("/generate")
 async def generate_meal_plan(
-    user_id: str = Query(None),
+    user_id: str = Depends(get_user_id),
     plan_date: Optional[date] = Query(None),
 ):
     """
@@ -87,12 +86,6 @@ async def generate_meal_plan(
 
     Uses AI recommendation with clinical safety checks.
     """
-    if not user_id:
-        raise HTTPException(
-            status_code=401,
-            detail="Authentication required",
-        )
-
     supabase = get_supabase_admin()
 
     # Get user profile for personalization
@@ -202,17 +195,11 @@ async def log_consumed_meal(
     food_name: str,
     portion_grams: float,
     meal_type: str = "lunch",
-    user_id: str = Query(None),
+    user_id: str = Depends(get_user_id),
 ):
     """
     Log a consumed meal for tracking purposes.
     """
-    if not user_id:
-        raise HTTPException(
-            status_code=401,
-            detail="Authentication required",
-        )
-
     supabase = get_supabase_admin()
 
     log_data = {

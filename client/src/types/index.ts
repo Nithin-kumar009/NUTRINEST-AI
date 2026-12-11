@@ -108,6 +108,7 @@ export interface User {
 export interface AuthContextType {
   user: User | null;
   loading: boolean;
+  configError: string | null;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string, fullName: string) => Promise<void>;
   signOut: () => Promise<void>;

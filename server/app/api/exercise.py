@@ -12,19 +12,18 @@ settings = get_settings()
 exercise_service = ExerciseRecommendationService()
 
 
+async def get_user_id(current_user: dict = Depends(get_current_user)) -> str:
+    """Extract user ID from authenticated user."""
+    return current_user["id"]
+
+
 @router.get("/recommendations", response_model=WeeklyExercisePlan)
 async def get_exercise_recommendations(
-    user_id: str = Query(None),
+    user_id: str = Depends(get_user_id),
 ):
     """
     Get personalized exercise recommendations for the week.
     """
-    if not user_id:
-        raise HTTPException(
-            status_code=401,
-            detail="Authentication required",
-        )
-
     supabase = get_supabase_admin()
 
     # Get user profile for personalization
@@ -55,17 +54,11 @@ async def get_exercise_recommendations(
 @router.post("/log")
 async def log_activity(
     log_in: ActivityLogCreate,
-    user_id: str = Query(None),
+    user_id: str = Depends(get_user_id),
 ):
     """
     Log a physical activity.
     """
-    if not user_id:
-        raise HTTPException(
-            status_code=401,
-            detail="Authentication required",
-        )
-
     supabase = get_supabase_admin()
 
     log_data = log_in.model_dump(exclude_none=True)
@@ -89,18 +82,12 @@ async def log_activity(
 
 @router.get("/history", response_model=List[ActivityLog])
 async def get_activity_history(
-    user_id: str = Query(None),
+    user_id: str = Depends(get_user_id),
     days: int = Query(7, ge=1, le=365),
 ):
     """
     Get activity history for the past N days.
     """
-    if not user_id:
-        raise HTTPException(
-            status_code=401,
-            detail="Authentication required",
-        )
-
     supabase = get_supabase_admin()
 
     cutoff_date = (date.today() - timedelta(days=days)).isoformat()
@@ -131,17 +118,11 @@ async def get_activity_history(
 @router.delete("/{log_id}")
 async def delete_activity_log(
     log_id: str,
-    user_id: str = Query(None),
+    user_id: str = Depends(get_user_id),
 ):
     """
     Delete an activity log.
     """
-    if not user_id:
-        raise HTTPException(
-            status_code=401,
-            detail="Authentication required",
-        )
-
     supabase = get_supabase_admin()
 
     response = supabase.from_("activity_logs").delete().eq("id", log_id).eq("user_id", user_id).execute()
