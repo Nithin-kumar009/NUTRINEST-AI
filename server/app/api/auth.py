@@ -16,7 +16,10 @@ async def get_current_user(
 ) -> dict:
     """Extract and validate user from Supabase JWT token."""
     token = credentials.credentials
-    headers = {"Authorization": f"Bearer {token}"}
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "apikey": settings.SUPABASE_ANON_KEY,
+    }
 
     async with httpx.AsyncClient() as client:
         response = await client.get(

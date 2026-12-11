@@ -1,9 +1,10 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
+import { useProfile } from "@/hooks/useProfile";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Apple, Dumbbell, Utensils, BarChart3, Settings, Activity, User, Brain, Calendar } from "lucide-react";
+import { Apple, Dumbbell, Utensils, BarChart3, Settings, Activity, User, Brain, Calendar, AlertCircle } from "lucide-react";
 
 const navigationItems = [
   { title: "Meal Planner", icon: <Utensils className="h-5 w-5" />, href: "/meals" },
@@ -15,6 +16,7 @@ const navigationItems = [
 
 export default function DashboardPage() {
   const { user } = useAuth();
+  const { profile, loading: profileLoading, error: profileError, fetchProfile, createProfile } = useProfile();
   const today = new Date().toLocaleDateString("en-US", {
     weekday: "long",
     year: "numeric",
@@ -53,7 +55,7 @@ export default function DashboardPage() {
             </p>
           </div>
 
-          {/* Quick Stats - Empty states with real actions */}
+          {/* Quick Stats - Connected to backend profile */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Card>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -61,8 +63,12 @@ export default function DashboardPage() {
                 <Apple className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">—</div>
-                <p className="text-xs text-muted-foreground">Generate a meal plan to track</p>
+                <div className="text-2xl font-bold">
+                  {profile?.bmi ? "Profile loaded" : "—"}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {profile ? `Height: ${profile.height_cm}cm, Weight: ${profile.weight_kg}kg` : "Generate a meal plan to track"}
+                </p>
                 <Button className="mt-2 w-full text-xs" asChild>
                   <Link to="/meals">Generate Meal Plan</Link>
                 </Button>
@@ -71,29 +77,65 @@ export default function DashboardPage() {
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium">Protein</CardTitle>
+                <CardTitle className="text-sm font-medium">Profile Status</CardTitle>
                 <Dumbbell className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">—</div>
-                <p className="text-xs text-muted-foreground">Generate a meal plan to track</p>
+                <div className="text-2xl font-bold">
+                  {profile ? "Complete" : "—"}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {profile ? `Activity: ${profile.activity_level}` : "Complete your profile to track"}
+                </p>
                 <Button className="mt-2 w-full text-xs" asChild>
-                  <Link to="/meals">Generate Meal Plan</Link>
+                  <Link to="/settings">View Profile</Link>
                 </Button>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium">Water Intake</CardTitle>
+                <CardTitle className="text-sm font-medium">Dietary Preference</CardTitle>
                 <Activity className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">—</div>
-                <p className="text-xs text-muted-foreground">Log water in meal tracker</p>
+                <div className="text-2xl font-bold">
+                  {profile?.dietary_preference || "—"}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {profile ? `Meals: ${profile.meal_frequency} per day` : "Set preferences in settings"}
+                </p>
               </CardContent>
             </Card>
           </div>
+
+          {/* Profile Error State */}
+          {profileError && (
+            <Card className="border-destructive bg-destructive/5">
+              <CardContent className="flex items-center space-x-3 p-4">
+                <AlertCircle className="h-5 w-5 text-destructive" />
+                <div>
+                  <p className="font-medium text-destructive">Profile Error</p>
+                  <p className="text-sm text-muted-foreground">{profileError}</p>
+                </div>
+                <Button variant="outline" size="sm" onClick={() => fetchProfile()}>
+                  Retry
+                </Button>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Profile Loading State */}
+          {profileLoading && !profile && (
+            <Card>
+              <CardContent className="text-center py-8">
+                <div className="flex items-center justify-center space-x-2">
+                  <div className="animate-spin rounded-full h-6 w-6 border-2 border-primary border-t-transparent"></div>
+                  <span className="text-muted-foreground">Loading profile...</span>
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Navigation Grid */}
           <div>

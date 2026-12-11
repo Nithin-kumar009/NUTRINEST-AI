@@ -14,6 +14,28 @@ export interface UserProfile {
   bmi?: number;
 }
 
+export interface ProfileCreate {
+  full_name: string;
+  gender?: Gender;
+  height_cm?: number;
+  weight_kg?: number;
+  activity_level?: ActivityLevel;
+  dietary_preference?: DietaryPreference;
+  meal_frequency?: MealFrequency;
+  nutrition_goals?: string;
+}
+
+export interface ProfileUpdate {
+  full_name?: string;
+  gender?: Gender;
+  height_cm?: number;
+  weight_kg?: number;
+  activity_level?: ActivityLevel;
+  dietary_preference?: DietaryPreference;
+  meal_frequency?: MealFrequency;
+  nutrition_goals?: string;
+}
+
 export interface HealthCondition {
   id: string;
   user_id: string;

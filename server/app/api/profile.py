@@ -16,14 +16,15 @@ async def get_user_id(current_user: dict = Depends(get_current_user)) -> str:
 @router.post("/", response_model=ProfileResponse, status_code=status.HTTP_201_CREATED)
 async def create_profile(
     profile_in: ProfileCreate,
-    user_id: Annotated[str, Depends(get_user_id)],
+    current_user: Annotated[dict, Depends(get_current_user)],
 ):
     """Create user profile."""
+    user_id = current_user["id"]
     supabase = get_supabase_admin()
 
     existing = supabase.from_("profiles").select("*").eq("user_id", user_id).execute()
 
-    if existing.get("data"):
+    if existing.data:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Profile already exists",
@@ -34,43 +35,45 @@ async def create_profile(
 
     response = supabase.from_("profiles").insert(profile_data).execute()
 
-    if response.get("error"):
+    if response.error:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=response["error"]["message"],
+            detail=response.error.message,
         )
 
-    if not response.get("data"):
+    if not response.data:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Profile creation failed",
         )
 
-    return ProfileResponse.model_validate(response["data"][0])
+    return ProfileResponse.model_validate(response.data[0])
 
 
 @router.get("/", response_model=ProfileResponse)
-async def get_profile(user_id: Annotated[str, Depends(get_user_id)]):
+async def get_profile(current_user: dict = Depends(get_current_user)):
     """Get user profile."""
+    user_id = current_user["id"]
     supabase = get_supabase_admin()
 
     response = supabase.from_("profiles").select("*").eq("user_id", user_id).execute()
 
-    if response.get("error") or not response.get("data"):
+    if response.error or not response.data:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Profile not found",
         )
 
-    return ProfileResponse.model_validate(response["data"][0])
+    return ProfileResponse.model_validate(response.data[0])
 
 
 @router.put("/", response_model=ProfileResponse)
 async def update_profile(
     profile_in: ProfileUpdate,
-    user_id: Annotated[str, Depends(get_user_id)],
+    current_user: dict = Depends(get_current_user),
 ):
     """Update user profile."""
+    user_id = current_user["id"]
     supabase = get_supabase_admin()
 
     update_data = profile_in.model_dump(exclude_unset=True, exclude_none=True)
@@ -78,16 +81,16 @@ async def update_profile(
 
     response = supabase.from_("profiles").update(update_data).eq("user_id", user_id).execute()
 
-    if response.get("error"):
+    if response.error:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=response["error"]["message"],
+            detail=response.error.message,
         )
 
-    if not response.get("data"):
+    if not response.data:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Profile not found",
         )
 
-    return ProfileResponse.model_validate(response["data"][0])
+    return ProfileResponse.model_validate(response.data[0])
