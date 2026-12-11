@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from typing import Optional, List
 from app.api.auth import get_current_user
 from app.schemas.food import FoodItem, FoodSearch
-from app.services.nutrition import NutritionService, Nutrient, FoodSource
+from app.services.nutrition import NutritionService
 from app.core.config import get_settings
 
 router = APIRouter()
@@ -24,7 +24,7 @@ async def search_foods(
     """
     Search for food items by name or keyword.
 
-    Returns nutrition data traceable to USDA, Edamam, or Indian datasets.
+    Returns nutrition data traceable to USDA or Indian datasets.
     """
     try:
         results = await nutrition_service.search_food(query, max_results)
@@ -41,7 +41,7 @@ async def get_food_details(food_id: str, user_id: str = Depends(get_user_id)):
     """
     Get detailed nutritional information for a specific food.
 
-    Food IDs are in format: usda_<id>, edamam_<id>, or indian_<name>
+    Food IDs are in format: usda_<id> or indian_<name>
     """
     food = await nutrition_service.get_food_nutrition(food_id)
 
@@ -59,7 +59,7 @@ async def get_provider_status(user_id: str = Depends(get_user_id)):
     """
     Get status of all nutrition data providers.
 
-    Useful for checking if USDA or Edamam API keys are configured.
+    Useful for checking if USDA API key is configured.
     """
     return nutrition_service.get_provider_status()
 

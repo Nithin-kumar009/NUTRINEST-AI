@@ -11,7 +11,6 @@ from app.services.nutrition.providers.base import (
     DataNotFoundError,
 )
 from app.services.nutrition.providers.usda import USDAProvider
-from app.services.nutrition.providers.edamam import EdamamProvider
 from app.services.nutrition.providers.indian_food import IndianFoodProvider
 
 __all__ = [
@@ -24,6 +23,5 @@ __all__ = [
     "AuthenticationError",
     "DataNotFoundError",
     "USDAProvider",
-    "EdamamProvider",
     "IndianFoodProvider",
 ]

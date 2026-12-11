@@ -68,10 +68,6 @@ SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 # USDA FoodData Central
 USDA_API_KEY=your-usda-api-key
 
-# Edamam (optional)
-EDAMAM_APP_ID=your-edamam-app-id
-EDAMAM_APP_KEY=your-edamam-app-key
-
 # AI Provider
 AI_PROVIDER=openai
 AI_API_KEY=your-openai-api-key

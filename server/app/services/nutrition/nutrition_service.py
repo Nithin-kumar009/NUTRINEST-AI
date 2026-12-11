@@ -5,7 +5,6 @@ from typing import Optional, List, Literal
 from datetime import datetime
 from app.services.nutrition.providers import (
     USDAProvider,
-    EdamamProvider,
     IndianFoodProvider,
     FoodItem,
     NutritionProviderError,
@@ -27,8 +26,7 @@ class NutritionService:
 
     Provider Priority:
     1. USDA FoodData Central (primary, free)
-    2. Edamam (optional, requires credentials)
-    3. Indian food datasets (requires licensing)
+    2. Indian food datasets (requires licensing)
     """
 
     def __init__(self):
@@ -36,16 +34,11 @@ class NutritionService:
 
         # Initialize providers
         self.usda: Optional[USDAProvider] = None
-        self.edamam: Optional[EdamamProvider] = None
         self.indian: Optional[IndianFoodProvider] = None
 
         # Initialize USDA (primary provider)
         if settings.USDA_API_KEY:
             self.usda = USDAProvider(settings.USDA_API_KEY)
-
-        # Initialize Edamam (optional provider)
-        if settings.EDAMAM_APP_ID and settings.EDAMAM_APP_KEY:
-            self.edamam = EdamamProvider(settings.EDAMAM_APP_ID, settings.EDAMAM_APP_KEY)
 
         # Initialize Indian food (requires licensing)
         # Note: Indian dataset should be loaded separately with proper license verification
@@ -76,23 +69,6 @@ class NutritionService:
             except NutritionProviderError:
                 pass  # Continue to other providers
 
-        # Search Edamam if available
-        if self.edamam and len(results) < max_results:
-            try:
-                edamam_results = await self.edamam.search_food(query, max_results)
-                for food in edamam_results:
-                    food_lower = food.name.lower()
-                    if food_lower not in seen_names:
-                        seen_names.add(food_lower)
-                        results.append(NutritionSearchResult(
-                            food_name=food.name,
-                            provider="edamam",
-                            food=food,
-                            confidence=0.90 if food.calories else 0.80,
-                        ))
-            except NutritionProviderError:
-                pass
-
         return results[:max_results]
 
     async def get_food_nutrition(self, food_id: str) -> Optional[FoodItem]:
@@ -100,7 +76,7 @@ class NutritionService:
         Get detailed nutrition information for a specific food.
 
         Args:
-            food_id: Food identifier with provider prefix (e.g., "usda_12345", "edamam_abc")
+            food_id: Food identifier with provider prefix (e.g., "usda_12345", "indian_abc")
 
         Returns:
             FoodItem with complete nutrition data, or None if not found
@@ -108,12 +84,6 @@ class NutritionService:
         if food_id.startswith("usda_") and self.usda:
             try:
                 return await self.usda.get_food_details(food_id.replace("usda_", "", 1))
-            except NutritionProviderError:
-                return None
-
-        if food_id.startswith("edamam_") and self.edamam:
-            try:
-                return await self.edamam.get_food_details(food_id.replace("edamam_", "", 1))
             except NutritionProviderError:
                 return None
 
@@ -135,11 +105,6 @@ class NutritionService:
             "usda": {
                 "configured": self.usda is not None,
                 "license": "Public domain",
-                "rate_limit_issues": False,
-            },
-            "edamam": {
-                "configured": self.edamam is not None,
-                "license": "Requires subscription",
                 "rate_limit_issues": False,
             },
             "indian_dataset": {

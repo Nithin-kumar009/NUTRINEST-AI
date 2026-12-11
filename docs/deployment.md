@@ -54,7 +54,6 @@
 
 **Phase 4: Nutrition Data Integration**
 - USDA FoodData Central provider
-- Edamam Food Database provider
 - Indian food composition provider (import-ready)
 - Nutrition service orchestration
 - Data normalization layer
@@ -106,10 +105,6 @@ SUPABASE_ANON_KEY=your-public-anon-key
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 USDA_API_KEY=your-usda-api-key
 
-# Optional - Edamam
-EDAMAM_APP_ID=your-edamam-id
-EDAMAM_APP_KEY=your-edamam-key
-
 # AI Provider
 AI_PROVIDER=openai
 AI_API_KEY=your-openai-key
@@ -144,7 +139,7 @@ API_PORT=10000
 2. Build command: `pip install -r requirements.txt`
 3. Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
 4. Set environment variables
-5. Add PostgreSQL database if not using Supabase
+4. Add PostgreSQL database if not using Supabase
 
 ### 5. DNS Configuration
 

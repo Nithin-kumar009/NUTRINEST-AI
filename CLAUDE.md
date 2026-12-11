@@ -25,7 +25,7 @@ NUTRINEST AI is an AI-powered personalized nutrition and fitness platform. This 
 - Missing data must be explicit, never fabricated
 
 ### 2. Data Traceability
-- Every nutrient value must trace to its provider (USDA/Edamam/Indian dataset)
+- Every nutrient value must trace to its provider (USDA/Indian dataset)
 - Store: provider name, record ID, retrieval date, dataset version, measurement basis, license info
 - Never silently combine conflicting provider values
 - Keep missing nutrients distinct from zero
@@ -40,7 +40,7 @@ NUTRINEST AI is an AI-powered personalized nutrition and fitness platform. This 
 
 ### 4. Architecture
 - Clean modular monorepo: `client/` (React), `server/` (FastAPI), `supabase/` (migrations/seed)
-- Separate provider adapters: `base.py`, `usda.py`, `edamam.py`, `indian_food.py`
+- Separate provider adapters: `base.py`, `usda.py`, `indian_food.py`
 - Normalization modules for nutrients, units, serving sizes, recipe calculations
 - Business logic in services, not route handlers
 
@@ -60,7 +60,7 @@ Maintain: `README.md`, `CLAUDE.md`, `docs/architecture.md`, `docs/database.md`, 
 
 **Phase 3 — Backend & Database:** Auth verification, profile/health APIs, repositories, RLS policies, meal/activity APIs
 
-**Phase 4 — Nutrition Data:** USDA provider, Edamam optional, Indian dataset import architecture, normalization, food search, nutrition lookup, caching
+**Phase 4 — Nutrition Data:** USDA provider, Indian dataset import architecture, normalization, food search, nutrition lookup, caching
 
 **Phase 5 — AI Recommendation Engine:** Clinical KB structure, safety validation, nutrition recommendation service, structured AI outputs, meal plan generation, recommendation auditing
 
@@ -82,7 +82,7 @@ Maintain: `README.md`, `CLAUDE.md`, `docs/architecture.md`, `docs/database.md`, 
 
 ## Environment Variables
 
-**Backend (.env):** `USDA_API_KEY`, `EDAMAM_APP_ID`, `EDAMAM_APP_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`, `ENVIRONMENT`, `FRONTEND_URL`
+**Backend (.env):** `USDA_API_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`, `ENVIRONMENT`, `FRONTEND_URL`
 
 **Frontend (.env):** `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_BASE_URL`
 

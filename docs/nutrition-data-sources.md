@@ -2,12 +2,11 @@
 
 ## Overview
 
-NUTRINEST AI integrates with multiple nutrition data providers to ensure comprehensive, accurate, and traceable food information. Each source provides different strengths:
+NUTRINEST AI integrates with nutrition data providers to ensure comprehensive, accurate, and traceable food information. The primary provider is USDA FoodData Central, with optional Indian food composition data support.
 
 | Provider | Coverage | Accuracy | Licensing | Cost |
 |----------|----------|----------|-----------|------|
 | USDA FoodData Central | Global, comprehensive database | High (research-grade) | Public domain | Free |
-| Edamam Food Database | Extensive branded food data | High | Commercial license | Paid |
 | Indian Food Composition | India-specific | High (ICMR validated) | Permission required | Paid/Licensed |
 
 ## USDA FoodData Central (Primary)
@@ -51,7 +50,6 @@ The United States Department of Agriculture FoodData Central is the primary nutr
 
 ### Integration Implementation
 - Primary provider when API key available
-- Automatic fallback to other providers
 - Data cached to minimize API calls
 - Full attribution preserved
 
@@ -72,56 +70,6 @@ The United States Department of Agriculture FoodData Central is the primary nutr
   ]
 }
 ```
-
-## Edamam Food Database (Secondary/Optional)
-
-### Overview
-Edamam provides a commercial food database with extensive branded food data, restaurant menus, and recipe information.
-
-### API Details
-- **Base URL:** `https://api.edamam.com`
-- **Documentation:** https://developer.edamam.com/food-database-api-docs
-- **Pricing:** Tiered subscription plans
-
-### Authentication
-- Requires `app_id` and `app_key`
-- Rate limits depend on subscription tier
-
-### Endpoints Used
-
-1. **Food Parser** `/api/food-database/v2/parser`
-   - Parse food names and ingredients
-   - Return standardized food data
-   - Handle portion size estimation
-
-2. **Food Search** `/api/food-database/v2/search`
-   - Search by name or ingredient
-   - Filter by food group
-   - Return branded and generic foods
-
-### Data Quality
-
-**Strengths:**
-- Extensive branded food database
-- Better restaurant/menu food coverage
-- Strong portion size estimation
-- Multi-language support
-
-**Limitations:**
-- Commercial license required
-- Cost increases with volume
-- Some data may be less detailed than USDA
-
-### Integration Implementation
-- Fallback provider when USDA lacks data
-- Requires valid subscription credentials
-- Used for branded food items
-
-### License Requirements
-Edamam database is provided under license agreement. Required license attributes:
-- Non-commercial use: Free tier available
-- Commercial use: Paid subscription
-- Redistribution: Prohibited
 
 ## Indian Food Composition Data
 
@@ -242,7 +190,7 @@ Every nutrient value includes source metadata:
 
 ```python
 class FoodItem:
-    source: FoodSource  # usda, edamam, indian_dataset
+    source: FoodSource  # usda, indian_dataset
     provider_id: str    # Original database ID
     data_retrieved_date: datetime
     license_info: str
@@ -265,8 +213,6 @@ The system assigns confidence scores to nutrition data:
 |----------|------------------|
 | USDA Foundation | 0.95 (research-grade) |
 | USDA SR Legacy | 0.90 |
-| Edamam (verified) | 0.90 |
-| Edamam (estimated) | 0.85 |
 | Indian Dataset (licensed) | 0.90 |
 | User-entered | 0.70 |
 
@@ -294,11 +240,6 @@ To minimize API calls and improve performance:
 - Updated monthly
 - New foods added continuously
 - Schema changes: minimal
-
-### Edamam Data
-- Updated weekly
-- New branded foods added weekly
-- Schema changes: occasional
 
 ### Indian Data
 - Updated annually (by license agreement)

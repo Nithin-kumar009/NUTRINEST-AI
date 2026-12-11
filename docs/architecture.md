@@ -30,7 +30,7 @@ NUTRINEST AI is a modular, full-stack application designed for safety-critical h
 │                 │                                               │
 │  ┌─────────┐    │  ┌─────────────────────────────────────────┐  │
 │  │ Dashboard│   │  │  Nutrition Providers   │  AI Services   │  │
-│  │        │    │  │  (USDA, Edamam, Ind.)  │  (LLM, Safety) │  │
+│  │        │    │  │  (USDA, Indian)        │  (LLM, Safety) │  │
 │  └─────────┘    │  └─────────────────────────────────────────┘  │
 │                 │                                               │
 └─────────────────┴─────────────────────────────────────────────────┘
@@ -102,7 +102,7 @@ User → Frontend → Sign In Form → Supabase Auth → Session Token → API R
    ↓
 4. Check against clinical guidelines
    ↓
-5. Search nutrition data (USDA → Edamam → Indian dataset)
+5. Search nutrition data (USDA → Indian dataset)
    ↓
 6. Verify food safety (no allergens, respects restrictions)
    ↓
@@ -122,10 +122,9 @@ User → Frontend → Sign In Form → Supabase Auth → Session Token → API R
 ```
 Food Search → Provider Priority:
   1. USDA FoodData Central (always available, free)
-  2. Edamam (optional, requires credentials)
-  3. Indian dataset (requires licensing)
+  2. Indian dataset (requires licensing)
 
-  If primary unavailable → try secondary → try tertiary
+  If primary unavailable → try secondary
 
 Data Normalization:
   - Convert all nutrients to standard format
@@ -240,12 +239,7 @@ Data Normalization:
 - Comprehensive nutrient database
 - API key required (free registration)
 
-### Secondary: Edamam Food Database
-- Requires subscription
-- High-quality food data
-- API key required
-
-### Tertiary: Indian Food Composition
+### Secondary: Indian Food Composition
 - Requires licensing from ICMR-NIN IFCT
 - Import-ready architecture
 - Must be properly licensed
@@ -282,7 +276,6 @@ Data Normalization:
 **Backend (.env):**
 - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
 - `USDA_API_KEY` - USDA FoodData Central API key
-- `EDAMAM_APP_ID`, `EDAMAM_APP_KEY` - Edamam credentials (optional)
 - `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL` - LLM configuration
 - `SECRET_KEY` - JWT signing key
 - `FRONTEND_URL` - Allowed CORS origin
