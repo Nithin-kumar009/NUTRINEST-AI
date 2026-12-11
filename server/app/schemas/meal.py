@@ -43,6 +43,10 @@ class MealPlanResponse(MealPlanBase):
         from_attributes = True
 
 
+# Alias for backwards compatibility
+MealPlan = MealPlanResponse
+
+
 class MealPlanMeal(BaseModel):
     meal_type: MealType
     items: List[dict] = Field(default_factory=list)
@@ -73,3 +77,14 @@ class MealRecommendation(BaseModel):
     safety_warnings: Optional[str] = None
     is_alternative: bool = False
     alternative_to: Optional[str] = None
+
+
+class MealItem(BaseModel):
+    """Individual food item in a meal."""
+    food_name: str
+    portion_grams: float
+    calories: Optional[float] = None
+    protein_g: Optional[float] = None
+    carbs_g: Optional[float] = None
+    fat_g: Optional[float] = None
+    preparation_instructions: Optional[str] = None

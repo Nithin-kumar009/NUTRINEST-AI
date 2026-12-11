@@ -31,6 +31,24 @@ class AssistantResponse(BaseModel):
     disclaimer: Optional[str] = None
 
 
+class RiskyMedicalQuestion(BaseModel):
+    """Detect potentially risky medical questions that need escalation."""
+    requires_escalation: bool = False
+    reason: Optional[str] = None
+
+
+RISKY_MEDICAL_KEYWORDS = [
+    "diabetes", "diabetic", "insulin", "blood sugar", "glucose",
+    "kidney", "renal", "dialysis", "creatinine",
+    "heart", "cardiac", "coronary", "angina", "heart attack",
+    "blood pressure", "hypertension", "bp",
+    "pregnancy", "pregnant", "fetus", "unborn",
+    "eating disorder", "anorexia", "bulimia", "binge eating",
+    "medication", "pill", "drug", "prescription",
+    "cure", "treat", "reverse", "heal",
+]
+
+
 class NutritionAssistantService:
     """
     AI nutrition assistant for answering user questions.
@@ -84,3 +102,80 @@ USER RESTRICTIONS:
 Always answer in a helpful, knowledgeable way about nutrition.
 If a question requires medical diagnosis, respond:
 "I cannot provide medical diagnosis. Please consult a healthcare professional."
+
+Structure your response as JSON:
+{
+  "content": "answer text",
+  "suggestions": ["list of actionable suggestions"],
+  "safety_warning": "warning if applicable or null",
+  "disclaimer": "NUTRINEST AI provides nutrition education..."
+}"""
+        return prompt
+
+    def _detect_risky_question(self, message: str) -> RiskyMedicalQuestion:
+        """Check if a question might require medical escalation."""
+        message_lower = message.lower()
+        for keyword in RISKY_MEDICAL_KEYWORDS:
+            if keyword in message_lower:
+                return RiskyMedicalQuestion(
+                    requires_escalation=True,
+                    reason=f"Question may require medical consultation regarding {keyword}"
+                )
+        return RiskyMedicalQuestion(requires_escalation=False)
+
+    async def generate_response(self, message: str, profile_data: dict = None, user_restrictions: list = None) -> AssistantResponse:
+        """
+        Generate a response to a user message.
+
+        Args:
+            message: User's question or input
+            profile_data: User's profile for personalization
+            user_restrictions: List of allergies/restrictions
+
+        Returns:
+            AssistantResponse with answer and safety info
+        """
+        user_restrictions = user_restrictions or []
+        profile_data = profile_data or {}
+
+        # Safety check: Detect risky medical questions
+        risk_check = self._detect_risky_question(message)
+        if risk_check.requires_escalation:
+            return AssistantResponse(
+                content="I cannot provide advice on this topic. Please consult with a healthcare professional for medical questions related to your health conditions.",
+                suggestions=[],
+                safety_warning="This question requires professional medical consultation. NUTRINEST AI cannot provide medical advice.",
+                disclaimer="NUTRINEST AI provides nutrition education and health-support guidance, not medical diagnosis or treatment."
+            )
+
+        # Check if AI service is configured
+        if not self.llm_service.is_configured:
+            return AssistantResponse(
+                content="The AI nutrition assistant is currently unavailable. Please try again later or contact support.",
+                suggestions=[],
+                safety_warning=None,
+                disclaimer="NUTRINEST AI provides nutrition education and health-support guidance."
+            )
+
+        # Build and send prompt
+        system_prompt = self._build_system_prompt(profile_data, user_restrictions)
+        messages = [
+            Message(role="system", content=system_prompt),
+            Message(role="user", content=message),
+        ]
+
+        try:
+            response_content = await self.llm_service.generate_completion(messages)
+            return AssistantResponse(
+                content=response_content,
+                suggestions=[],
+                safety_warning=None,
+                disclaimer="NUTRINEST AI provides nutrition education and health-support guidance, not medical diagnosis or treatment."
+            )
+        except Exception as e:
+            return AssistantResponse(
+                content=f"I apologize, but I encountered an error processing your request. Please try again later.",
+                suggestions=[],
+                safety_warning=f"Unable to generate response at this time",
+                disclaimer="NUTRINEST AI provides nutrition education and health-support guidance."
+            )

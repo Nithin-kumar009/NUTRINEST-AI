@@ -6,6 +6,8 @@ from app.services.nutrition.providers import (
     IndianFoodProvider,
     FoodItem,
     Nutrient,
+    FoodSource,
+    NutritionProviderError,
 )
 from app.services.nutrition.nutrition_service import NutritionService
 
@@ -15,5 +17,7 @@ __all__ = [
     "IndianFoodProvider",
     "FoodItem",
     "Nutrient",
+    "FoodSource",
+    "NutritionProviderError",
     "NutritionService",
 ]

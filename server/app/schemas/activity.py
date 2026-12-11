@@ -59,8 +59,25 @@ class ActivityLogResponse(ActivityLogBase):
         from_attributes = True
 
 
+# Alias for backwards compatibility
+ActivityLog = ActivityLogResponse
+
+
 class ActivitySummary(BaseModel):
     total_minutes: int
     total_calories_burned: Optional[float] = None
     activities_by_type: dict[str, int] = Field(default_factory=dict)
     date: date
+
+
+class WeeklyExercisePlan(BaseModel):
+    """Weekly exercise plan with safety considerations."""
+    activities: List[ExerciseRecommendation] = Field(default_factory=list)
+    total_weekly_minutes: Optional[int] = None
+    overall_safety_rating: str = "safe"
+    safety_notes: Optional[str] = None
+    disclaimer: str = (
+        "Exercise recommendations are general guidance only. "
+        "Consult a healthcare provider before starting any exercise program, "
+        "especially if you have health conditions or are on medication."
+    )

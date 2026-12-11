@@ -1,5 +1,6 @@
-from app.api.routes import auth, profile, health, foods, meals, exercise, assistant
 from fastapi import APIRouter
+
+from app.api import auth, profile, health, foods, meals, exercise, assistant
 
 router = APIRouter()
 
