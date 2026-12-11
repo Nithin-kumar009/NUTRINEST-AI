@@ -1,0 +1,217 @@
+NUTRINEST AI - Complete Application Documentation
+
+EXECUTIVE SUMMARY
+
+NUTRINEST AI is an AI-powered personalized nutrition and fitness platform designed to help users understand and manage their nutrition and physical activity through personalized recommendations. The application processes sensitive health data with a strong focus on clinical safety, data privacy, and regulatory compliance.
+
+TECHNOLOGY ARCHITECTURE
+
+Frontend Stack:
+- React 18 with TypeScript
+- Vite build system
+- Tailwind CSS with custom design tokens
+- React Router v6 for navigation
+- TanStack Query for server state
+- React Hook Form with Zod validation
+
+Backend Stack:
+- Python 3.11+ with FastAPI
+- Pydantic for data validation
+- Supabase client for database operations
+- REST API endpoints
+
+Database:
+- Supabase PostgreSQL with Row Level Security
+- Normalized schema with 20+ tables
+- Version-controlled migrations
+
+AI Integration:
+- Configurable LLM provider (OpenAI/Anthropic)
+- Structured JSON responses
+- Clinical safety pipeline
+
+APPLICATION MODULES
+
+1. LANDING PAGE
+- Hero section with compelling headline
+- How it works section
+- Features and benefits
+- Health disclaimer
+- Call-to-action buttons
+- Responsive footer
+
+2. AUTHENTICATION
+- User registration with email verification
+- Login with JWT tokens
+- Logout with session cleanup
+- Protected route guards
+- Password reset flow
+
+3. USER ONBOARDING
+- Multi-step health profile collection
+- Personal information (name, age, gender, height, weight)
+- Activity level assessment
+- Dietary preferences (vegetarian, vegan, non-vegetarian, etc.)
+- Meal frequency options
+- Nutrition goals
+
+4. HEALTH INFORMATION
+- Health conditions management
+- Food allergies and intolerances
+- Medical restrictions
+- Dietary preferences
+- Consent management
+
+5. PERSONALIZED DASHBOARD
+- Welcome section
+- Profile summary
+- Today's meal plan
+- Daily nutrition overview
+- Calories and macronutrients
+- Water tracking
+- Activity summary
+- Progress tracking
+
+6. AI DIET PLANNER
+- Personalized meal recommendations
+- Breakfast, snacks, lunch, dinner
+- Food details with portions
+- Estimated calories and nutrients
+- Preparation instructions
+- Alternative suggestions
+- Week plans
+- Regeneration capability
+
+7. NUTRITION DATABASE
+- USDA FoodData Central integration
+- Edamam Food Database API
+- Indian food composition readiness
+- Provider-independent adapter architecture
+- Data normalization layer
+- Source traceability
+
+8. AI RECOMMENDATION ENGINE
+- Safety validation pipeline
+- Clinical guidelines database
+- Risk factor assessment
+- Safety escalation protocol
+- Recommendation auditing
+
+9. AI EXERCISE MODULE
+- Personalized exercise recommendations
+- Activity level-based plans
+- Medical restriction compliance
+- Logging and progress tracking
+
+10. AI NUTRITION ASSISTANT
+- Interactive Q&A
+- Food nutrition information
+- Meal recommendations
+- Portion guidance
+- Food alternatives
+- Conversation history management
+
+11. MEAL AND ACTIVITY TRACKING
+- Food logging
+- Quantity recording
+- Nutrient calculation
+- Activity logging
+- Progress visualization
+
+12. PROGRESS ANALYTICS
+- Weight history charts
+- Meal consistency tracking
+- Nutrient intake trends
+- Activity history
+- Recharts integration
+
+13. SETTINGS AND PRIVACY
+- Profile editing
+- Health information updates
+- Consent management
+- Data export
+- Account deletion
+- Secure logout
+
+DATABASE SCHEMA
+
+Core Tables:
+- profiles: User health profiles
+- user_health_conditions: Condition relationships
+- allergies: Food allergies
+- dietary_preferences: Diet types
+- food_items: Cached nutrition data
+- food_nutrients: Nutrient details
+- meal_plans: Generated plans
+- meal_plan_items: Individual meals
+- meal_logs: Consumed meals
+- activity_logs: Exercise tracking
+- weight_logs: Weight measurements
+- chat_conversations: AI assistant history
+- chat_messages: Conversation messages
+- recommendation_audits: Safety trail
+- user_consents: Consent tracking
+
+All tables include Row Level Security policies ensuring users can only access their own data.
+
+SECURITY FEATURES
+
+- Supabase authentication with JWT
+- RLS on all database tables
+- Service role key never exposed
+- Input validation with Pydantic
+- No sensitive data in logs
+- CORS configuration
+- Rate limiting on sensitive endpoints
+- Clinical safety checks
+- Data trace provenance
+
+DEPLOYMENT ARCHITECTURE
+
+Frontend: Vercel (CDN, Edge Functions)
+Backend: Render (Python/uvicorn)
+Database: Supabase (PostgreSQL, Mumbai region)
+API Gateway: HTTPS with domain routing
+DNS: Custom domain configuration
+
+ENVIRONMENT VARIABLES
+
+Frontend Environment:
+- VITE_SUPABASE_URL
+- VITE_SUPABASE_ANON_KEY
+- VITE_API_BASE_URL
+
+Backend Environment:
+- SUPABASE_URL
+- SUPABASE_ANON_KEY
+- SUPABASE_SERVICE_ROLE_KEY
+- USDA_API_KEY
+- EDAMAM_APP_ID
+- EDAMAM_APP_KEY
+- AI_PROVIDER
+- AI_API_KEY
+- AI_MODEL
+- SECRET_KEY
+- ENVIRONMENT
+- FRONTEND_URL
+
+NEXT STEPS FOR DEPLOYMENT
+
+1. Configure Supabase project in Mumbai region
+2. Apply database migrations
+3. Set environment variables in Vercel and Render
+4. Deploy frontend to Vercel
+5. Deploy backend to Render
+6. Configure CORS and redirect URLs
+7. Test authentication flow
+8. Verify API endpoints
+
+COMPLIANCE NOTES
+
+- Indian DPDP Act 2023 alignment
+- HIPAA-inspired security practices
+- Clinical disclaimer on all outputs
+- Risk assessment for health conditions
+- Safety escalation for high-risk cases
+
+For questions or support, contact: dev@nutrinest.ai
