@@ -30,7 +30,7 @@ export interface Allergy {
   reaction_notes?: string;
 }
 
-export interface DietaryPreference {
+export interface DietaryPreferenceRecord {
   id: string;
   user_id: string;
   preference_type: string;

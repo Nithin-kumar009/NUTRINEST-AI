@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectItem, SelectPlaceholder } from "@/components/ui/select";
+import { Select, SelectItem } from "@/components/ui/select";
 import { Apple, Brain, AlertCircle, Check } from "lucide-react";
 
 const genderOptions = [
@@ -53,9 +53,7 @@ export default function RegisterPage() {
 
     try {
       await signUp(email, password, fullName);
-
-      // After successful sign up, navigate to onboarding
-      navigate("/onboarding");
+      navigate("/dashboard");
     } catch (err: any) {
       setError(err.message || "Failed to sign up");
     } finally {
@@ -68,7 +66,7 @@ export default function RegisterPage() {
       <div className="w-full max-w-2xl space-y-8">
         {/* Header */}
         <div className="text-center space-y-2">
-          <div className="flex justify-center items-center space-x-2 mb-4">
+          <div className="flex items-center space-x-2 mb-4">
             <div className="bg-primary text-primary-foreground rounded-full p-2">
               <Brain className="h-6 w-6" />
             </div>
@@ -147,17 +145,13 @@ export default function RegisterPage() {
 
                 <div className="space-y-2">
                   <Label htmlFor="gender">Gender</Label>
-                  <Select value={gender} onValueChange={setGender}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select gender" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {genderOptions.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
+                  <Select value={gender} onChange={(e) => setGender(e.target.value)}>
+                    <option value="">Select gender</option>
+                    {genderOptions.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
                   </Select>
                 </div>
 
@@ -186,33 +180,24 @@ export default function RegisterPage() {
 
                 <div className="space-y-2">
                   <Label htmlFor="activityLevel">Activity Level</Label>
-                  <Select value={activityLevel} onValueChange={setActivityLevel}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select your activity level" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {activityLevelOptions.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
+                  <Select value={activityLevel} onChange={(e) => setActivityLevel(e.target.value)}>
+                    <option value="sedentary">Sedentary (little or no exercise)</option>
+                    {activityLevelOptions.slice(1).map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
                   </Select>
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="dietaryPref">Dietary Preference</Label>
-                  <Select value={dietaryPref} onValueChange={setDietaryPref}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select your dietary preference" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {dietaryOptions.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
+                  <Select value={dietaryPref} onChange={(e) => setDietaryPref(e.target.value)}>
+                    {dietaryOptions.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
                   </Select>
                 </div>
               </div>

@@ -11,8 +11,6 @@
     "strict": true,
     "skipLibCheck": true,
     "target": "ES2022",
-    "types": ["vite/client", "node"],
-    "forceUniqueCasingForFileNames": true,
     "jsx": "react-jsx",
     "isolatedModules": true,
     "resolveJsonModule": true,
